@@ -1,7 +1,7 @@
 name: WhatsApp integration tests
 on:
   push:
-    branches: [whatsapp-integration]
+    branches: [whatsapp-integration, whatsapp-controlled-reply]
   pull_request:
 permissions:
   contents: read
@@ -16,4 +16,4 @@ jobs:
           node-version: '22'
       - run: npm install --ignore-scripts --no-audit --no-fund
       - run: node --check server.js
-      - run: node --test test/whatsapp.test.js
+      - run: node --test test/whatsapp.test.js test/whatsapp-controlled-reply.test.js

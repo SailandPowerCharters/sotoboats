@@ -1113,6 +1113,9 @@ initDb()
   .then(() => {
     app.listen(PORT, () => {
       console.log(`Sotoboats running on port ${PORT}`);
+      if (pool && process.env.WHATSAPP_CONTROLLED_REPLY === "true") {
+        require("./whatsapp-controlled-reply").runControlledReply(pool).then(result => console.log("Controlled WhatsApp reply:", result)).catch(() => console.error("Controlled WhatsApp reply: failed or unknown"));
+      }
     });
   })
   .catch((err) => {

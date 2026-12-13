@@ -42,6 +42,7 @@ app.use("/webhooks/whatsapp", webhookRouter({
 
 app.use(express.json());
 app.post("/api/internal/whatsapp/hq-reply", require("./whatsapp-hq-gateway").gateway(pool));
+app.post("/api/internal/whatsapp/template-pilot", require("./whatsapp-template-pilot").gateway(pool));
 app.use(express.urlencoded({ extended: true }));
 
 app.use(

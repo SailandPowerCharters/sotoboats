@@ -7,8 +7,11 @@ function accounts(env=process.env) {
    const id=env[prefix+"_PHONE_ID"];
    const valid=typeof id==="string" && /^\d{5,30}$/.test(id) && !seen.has(id);
    if(valid)seen.add(id);
-   // No live sending for additional accounts in this release.
-   result[key]={id:valid?id:null,token:null,enabled:false};
+   const recipient = env[prefix+"_HQ_TEST_RECIPIENT"];
+   const token = env[prefix+"_ACCESS_TOKEN"];
+   const enabled = valid && typeof token === "string" && Boolean(token.trim()) &&
+       typeof recipient === "string" && /^[1-9][0-9]{6,14}$/.test(recipient);
+   result[key] = {id:valid?id:null,token:enabled?token:null,enabled:Boolean(enabled),recipient};
  }
  return result;
 }
@@ -17,4 +20,10 @@ function pilotRoute(account, env=process.env){
  const route=accounts(env).pilot;
  return route.enabled?route:null;
 }
-module.exports={accounts,pilotRoute,PILOT_ID};
+function controlledReplyRoute(account, env=process.env) {
+ if (account === undefined || account === "pilot") return pilotRoute(account, env);
+ if (account !== "sp" && account !== "soto") return null;
+ const route = accounts(env)[account];
+ return route.enabled ? route : null;
+}
+module.exports={accounts,pilotRoute,controlledReplyRoute,PILOT_ID};

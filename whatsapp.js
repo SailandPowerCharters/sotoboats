@@ -44,7 +44,19 @@ async function sendMessage(message, { env = process.env, fetchImpl = globalThis.
     body: JSON.stringify({ ...message, messaging_product: "whatsapp" }),
     signal: AbortSignal.timeout(15000)
   });
-  if (!response.ok) throw new Error("WhatsApp API returned HTTP " + response.status);
-  return response.json();
+  if (!response.ok) {
+  const details = await response.json().catch(() => ({}));
+  const error = details.error || {};
+
+  console.error("WhatsApp Meta API error:", {
+    httpStatus: response.status,
+    code: error.code,
+    subcode: error.error_subcode,
+    type: error.type
+  });
+
+  throw new Error("WhatsApp API returned HTTP " + response.status);
+}
+return response.json();
 }
 module.exports = { webhookRouter, signatureValid, sendMessage };

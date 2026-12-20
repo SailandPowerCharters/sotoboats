@@ -51,7 +51,17 @@ function gateway(pool, env=process.env, send=sendMessage) {
     if(typeof id!=="string" || !id) throw Error("Missing message ID");
     await pool.query("UPDATE whatsapp_hq_outgoing SET result='accepted',message_id=$2 WHERE request_id=$1",[request_id,id]);
     return res.json({ok:true});
-   }catch{
+  }catch(err){
+    console.error("WhatsApp HQ send failure:", {
+        account: accountKey,
+        requestId: request_id,
+        errorName: err?.name,
+        errorCode: err?.cause?.code || err?.code,
+        errorType: err?.name === "TimeoutError"
+            ? "timeout"
+            : "send_or_recording_failure"
+    });
+
     await pool.query("UPDATE whatsapp_hq_outgoing SET result='failed_or_unknown' WHERE request_id=$1",[request_id]);
     return res.status(502).json({error:"Send failed or uncertain; check phone before retrying"});
    }

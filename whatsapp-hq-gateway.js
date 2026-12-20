@@ -36,7 +36,9 @@ function gateway(pool, env=process.env, send=sendMessage) {
     const v=original.rows[0]?.payload?.entry?.[0]?.changes?.[0]?.value;
     const m=v?.messages?.[0];
     if(v?.metadata?.phone_number_id!==route.id || m?.text?.body!=="Hello Rach testing" || m?.from!==recipient) return res.sendStatus(403);
-   } else if (recipient !== route.recipient) return res.sendStatus(403);
+  } else if (!route.liveSend && recipient !== route.recipient) {
+    return res.sendStatus(403);
+}
    const recent=await pool.query("SELECT payload FROM whatsapp_webhook_events WHERE received_at > now() - interval '24 hours' ORDER BY received_at DESC LIMIT 2000");
    if(!eligible(recent.rows,recipient,Date.now(),route.id)) return res.status(409).json({error:"Reply window closed"});
    await pool.query("CREATE TABLE IF NOT EXISTS whatsapp_hq_outgoing (request_id TEXT PRIMARY KEY, recipient TEXT NOT NULL, body TEXT NOT NULL, attempted_at TIMESTAMPTZ NOT NULL DEFAULT now(), result TEXT NOT NULL, message_id TEXT, account_key TEXT NOT NULL DEFAULT 'pilot', phone_number_id TEXT)");
